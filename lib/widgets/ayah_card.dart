@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../models/app_settings.dart';
 import '../models/ayat.dart';
 import '../models/bookmark.dart';
 import '../models/surah.dart';
+import '../services/quran_api_service.dart';
 import '../utils/app_theme.dart';
+import '../utils/helpers.dart';
 
 /// Kartu satu ayat pada halaman baca.
 class AyahCard extends StatelessWidget {
@@ -98,6 +102,29 @@ class AyahCard extends StatelessWidget {
                           : 'Tambah catatan',
                       active: note.isNotEmpty,
                       onPressed: onOpenNote,
+                    ),
+                    const SizedBox(width: 2),
+                    _ActionButton(
+                      icon: Icons.content_copy_rounded,
+                      tooltip: 'Salin ayat',
+                      active: false,
+                      onPressed: () => _copyAyah(context),
+                    ),
+                    const SizedBox(width: 2),
+                    _ActionButton(
+                      icon: Icons.share_rounded,
+                      tooltip: 'Bagikan ayat',
+                      active: false,
+                      onPressed: () => SharePlus.instance.share(
+                        ShareParams(text: _shareText),
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    _ActionButton(
+                      icon: Icons.menu_book_rounded,
+                      tooltip: 'Tafsir ringkas',
+                      active: false,
+                      onPressed: () => _showTafsir(context),
                     ),
                   ],
                 ),
@@ -193,6 +220,110 @@ class AyahCard extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  String get _shareText {
+    final buffer = StringBuffer()
+      ..writeln(ayat.teksArab.trim())
+      ..writeln();
+    if (ayat.teksIndonesia.trim().isNotEmpty) {
+      buffer
+        ..writeln(ayat.teksIndonesia.trim())
+        ..writeln();
+    }
+    buffer.write('QS. ${surah.namaLatin} ${surah.nomor}:${ayat.nomorAyat}');
+    return buffer.toString();
+  }
+
+  Future<void> _copyAyah(BuildContext context) async {
+    await Clipboard.setData(ClipboardData(text: _shareText));
+    if (!context.mounted) return;
+    showAppSnackBar(context, 'Ayat disalin.');
+  }
+
+  Future<void> _showTafsir(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => _TafsirSheet(
+        surah: surah,
+        ayat: ayat,
+      ),
+    );
+  }
+}
+
+class _TafsirSheet extends StatefulWidget {
+  const _TafsirSheet({required this.surah, required this.ayat});
+
+  final Surah surah;
+  final Ayat ayat;
+
+  @override
+  State<_TafsirSheet> createState() => _TafsirSheetState();
+}
+
+class _TafsirSheetState extends State<_TafsirSheet> {
+  late final Future<String> _future = QuranApiService().fetchTafsir(
+    widget.surah.nomor,
+    widget.ayat.nomorAyat,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Tafsir ${widget.surah.namaLatin} : ${widget.ayat.nomorAyat}',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: 14),
+            FutureBuilder<String>(
+              future: _future,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 28),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                if (snapshot.hasError) {
+                  final message = snapshot.error is QuranApiException
+                      ? snapshot.error.toString()
+                      : 'Gagal memuat tafsir.';
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Text(message),
+                  );
+                }
+                return ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.55,
+                  ),
+                  child: SingleChildScrollView(
+                    child: Text(
+                      snapshot.data ?? '',
+                      style: const TextStyle(fontSize: 14, height: 1.6),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
         ),
       ),
     );

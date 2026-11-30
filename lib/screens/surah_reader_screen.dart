@@ -17,6 +17,7 @@ import '../widgets/ayah_card.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/error_state.dart';
 import '../widgets/loading_skeleton.dart';
+import '../widgets/murottal_bar.dart';
 import '../widgets/note_sheet.dart';
 import '../widgets/surah_number_badge.dart';
 
@@ -375,9 +376,18 @@ class _ReaderViewState extends State<_ReaderView>
               if (index == 0) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 14),
-                  child: _SurahHeaderCard(
-                    detail: detail,
-                    onShowDescription: () => _showDescription(detail),
+                  child: Column(
+                    children: [
+                      _SurahHeaderCard(
+                        detail: detail,
+                        onShowDescription: () => _showDescription(detail),
+                      ),
+                      const SizedBox(height: 12),
+                      MurottalBar(
+                        audioFull: detail.surah.audioFull,
+                        title: detail.surah.namaLatin,
+                      ),
+                    ],
                   ),
                 );
               }

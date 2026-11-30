@@ -40,6 +40,26 @@ class QuranApiService {
         .toList(growable: false);
   }
 
+  /// Mengambil tafsir ringkas satu ayat dari EQuran.id.
+  Future<String> fetchTafsir(int nomorSurah, int nomorAyat) async {
+    final payload = await _get('/tafsir/$nomorSurah');
+    final data = payload['data'];
+    if (data is! Map) {
+      throw const QuranApiException('Format tafsir tidak dikenali.');
+    }
+    final tafsir = data['tafsir'];
+    if (tafsir is! List) {
+      throw const QuranApiException('Tafsir untuk surah ini tidak tersedia.');
+    }
+    for (final item in tafsir) {
+      if (item is Map && item['ayat'] == nomorAyat) {
+        final text = item['teks'];
+        if (text is String && text.trim().isNotEmpty) return text.trim();
+      }
+    }
+    throw const QuranApiException('Tafsir untuk ayat ini tidak tersedia.');
+  }
+
   /// Mengambil detail satu surah beserta seluruh ayat.
   Future<SurahDetail> fetchSurahDetail(int nomor) async {
     final payload = await _get('/surat/$nomor');

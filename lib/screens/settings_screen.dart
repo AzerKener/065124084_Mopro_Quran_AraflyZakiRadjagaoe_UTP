@@ -149,13 +149,35 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    Slider(
-                      value: settings.arabFontSize,
-                      min: 20,
-                      max: 40,
-                      divisions: 20,
-                      label: '${settings.arabFontSize.round()} pt',
-                      onChanged: settingsProvider.setArabFontSize,
+                    Row(
+                      children: [
+                        IconButton.filledTonal(
+                          onPressed: settings.arabFontSize <= 20
+                              ? null
+                              : () => settingsProvider.setArabFontSize(
+                                  settings.arabFontSize - 2,
+                                ),
+                          icon: const Icon(Icons.remove_rounded),
+                        ),
+                        Expanded(
+                          child: Slider(
+                            value: settings.arabFontSize,
+                            min: 20,
+                            max: 40,
+                            divisions: 20,
+                            label: '${settings.arabFontSize.round()} pt',
+                            onChanged: settingsProvider.setArabFontSize,
+                          ),
+                        ),
+                        IconButton.filledTonal(
+                          onPressed: settings.arabFontSize >= 40
+                              ? null
+                              : () => settingsProvider.setArabFontSize(
+                                  settings.arabFontSize + 2,
+                                ),
+                          icon: const Icon(Icons.add_rounded),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 2),
                     _SettingsSwitch(

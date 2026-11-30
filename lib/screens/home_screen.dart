@@ -28,6 +28,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
+  String _place = 'Semua';
 
   @override
   void initState() {
@@ -46,8 +47,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<Surah> _filter(List<Surah> surahs) {
     final query = _query.trim().toLowerCase();
-    if (query.isEmpty) return surahs;
     return surahs.where((surah) {
+      final matchesPlace =
+          _place == 'Semua' || surah.tempatTurunLabel == _place;
+      if (!matchesPlace) return false;
+      if (query.isEmpty) return true;
       return surah.namaLatin.toLowerCase().contains(query) ||
           surah.arti.toLowerCase().contains(query) ||
           surah.nama.contains(_query.trim()) ||
@@ -154,6 +158,22 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final label in const ['Semua', 'Makkiyah', 'Madaniyah'])
+                      ChoiceChip(
+                        label: Text(label),
+                        selected: _place == label,
+                        onSelected: (_) => setState(() => _place = label),
+                      ),
+                  ],
+                ),
+              ),
+            ),
             if (quran.isOffline && quran.hasData)
               SliverToBoxAdapter(
                 child: Padding(
@@ -200,6 +220,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     final surah = filtered[index];
                     return SurahCard(
                       surah: surah,
+                      query: _query,
                       onTap: () => _openSurah(surah.nomor),
                     );
                   },

@@ -2,14 +2,21 @@ import 'package:flutter/material.dart';
 
 import '../models/surah.dart';
 import '../utils/app_theme.dart';
+import 'highlighted_text.dart';
 import 'surah_number_badge.dart';
 
 /// Kartu satu surah pada halaman Beranda.
 class SurahCard extends StatelessWidget {
-  const SurahCard({super.key, required this.surah, required this.onTap});
+  const SurahCard({
+    super.key,
+    required this.surah,
+    required this.onTap,
+    this.query = '',
+  });
 
   final Surah surah;
   final VoidCallback onTap;
+  final String query;
 
   @override
   Widget build(BuildContext context) {
@@ -46,10 +53,9 @@ class SurahCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        surah.namaLatin,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      HighlightedText(
+                        text: surah.namaLatin,
+                        query: query,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -58,10 +64,9 @@ class SurahCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 3),
-                      Text(
-                        surah.arti,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      HighlightedText(
+                        text: surah.arti,
+                        query: query,
                         style: TextStyle(fontSize: 12, color: muted),
                       ),
                       const SizedBox(height: 9),
@@ -89,8 +94,9 @@ class SurahCard extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      surah.nama,
+                    HighlightedText(
+                      text: surah.nama,
+                      query: query,
                       textDirection: TextDirection.rtl,
                       style: TextStyle(
                         fontFamily: 'Amiri',
